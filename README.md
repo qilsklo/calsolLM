@@ -13,7 +13,7 @@ The agent successfully indexes and retrieves data from all four core platforms:
 To keep the agent operational and ensure the database remains fresh, the server requires two main scripts to be running:
 
 1. **The Sync Daemon (Run 24/7)**
-   This script continuously polls Confluence and Google Drive to fetch new metadata and keep the local Milvus vector database (`calsol.db`) up to date. This must run in the background 24/7.
+   This script continuously polls Confluence and Google Drive to fetch new metadata and keep the local Milvus vector database (`calsol.db`) up to date. It will run in the background 24/7.
    ```bash
    python sync_daemon.py
    ```
