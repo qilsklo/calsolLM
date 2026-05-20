@@ -5,9 +5,6 @@ def search_slack(query: str, limit: int = 5) -> str:
     if not token:
         return "Slack API token not found in environment. Cannot search Slack."
         
-    if "in:#" not in query:
-        query = f"{query} in:#electrical"
-        
     try:
         from slack_sdk import WebClient
         client = WebClient(token=token)
