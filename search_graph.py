@@ -16,6 +16,7 @@ class AgentState(TypedDict):
     confluence_results: str
     gdrive_results: str
     final_report: str
+    get_fresh_context: bool
 
 def start_node(state: AgentState):
     print("-> Initializing Search Agent...")
@@ -80,7 +81,15 @@ Your goal is to consult and advise an engineer on the team who requires informat
         messages.append({"role": "user", "parts": [{"text": prompt + "\n--- USER QUERY ---\n" + state['user_query']}]})
     else:
         messages = list(chat_history)
-        messages.append({"role": "user", "parts": [{"text": state['user_query']}]})
+        if state.get("get_fresh_context", False):
+            followup_prompt = f"""--- NEW CONTEXT ---
+{context}
+
+--- USER QUERY ---
+{state['user_query']}"""
+            messages.append({"role": "user", "parts": [{"text": followup_prompt}]})
+        else:
+            messages.append({"role": "user", "parts": [{"text": state['user_query']}]})
 
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
@@ -111,6 +120,8 @@ workflow.add_node("aggregator", node_aggregator)
 workflow.set_entry_point("start")
 
 def should_search(state: AgentState):
+    if state.get("get_fresh_context", False):
+        return "search"
     return "skip" if state.get("chat_history") else "search"
 
 workflow.add_conditional_edges("start", should_search, {"search": "dispatch_search", "skip": "aggregator"})
